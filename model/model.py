@@ -75,6 +75,7 @@ class WaterAccessModel(Model):
         profiles=DEFAULT_PROFILES,
         water_need_litres_per_person_per_day=15,
         rng=None,
+        scenario_number=1 # added: use scenario 1 as default
     ):
         """Store the parameters, load the water network and create the resident groups."""
         # Mesa: This call sets up the Model part, including the list of all agents, the
@@ -109,6 +110,7 @@ class WaterAccessModel(Model):
         # in metres. The model uses these to divide residents into groups and create one
         # result column per profile.
         self.profiles = profiles
+        self.scenario_number = scenario_number # added: remember current scenario
 
         # ---------------------------------------------------------------------------------
         # Agent-level parameters (settable, passed on to the agents)
@@ -191,6 +193,10 @@ class WaterAccessModel(Model):
         # Mesa: collect() saves the starting state as one row, before any water is used.
         self.datacollector.collect(self)
 
+        # ADDED: all groups check their water and submit repair requests if necessary
+        self.repair_request_queue = [] # stores repair requests in order
+        self.groups.do("submit_request", self.scenario_number, self.repair_request_queue) # run function for each group using the scenario and repair queue as arguments
+
     def step(self):  # Mesa: The run_for() method calls step() once for every time unit.
         """Run one step: supply, decide, collect, learn, summarise, observe and repair."""
         # Mesa: self.time increases by one at the start of each step. Multiply it by the
@@ -237,7 +243,7 @@ class WaterAccessModel(Model):
         self.municipalities.do("observe_city")  # Mesa: The rule runs once for every municipality.
 
         # 7. Repairs completed now affect the next step's water supply.
-        self.infrastructure.advance_recovery(self.elapsed_days)
+        # self.infrastructure.advance_recovery(self.elapsed_days) --> removed from base model
         # The len() function counts the items in a list.
         self.broken_pipe_count = len(self.infrastructure.broken_pipes)
 

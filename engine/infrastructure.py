@@ -47,7 +47,7 @@ class Infrastructure:
         # Attributes of the infrastructure (settable)
         # ---------------------------------------------------------------------------------
 
-        self.recovery_days = recovery_days  # Repairs take this many days. None means no schedule.
+        self.recovery_days = None # Changed from "recovery_days". None means no schedule.
         # Nominal flow is a water point's flow in litres per hour at full pressure
         # (20 m or more).
         self.nominal_point_flow_litres_per_hour = nominal_point_flow_litres_per_hour

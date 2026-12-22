@@ -104,6 +104,9 @@ class ResidentGroup(CellAgent):
         """Learn about a water point from a contact if the group does not know one."""
         agent_functions.learn_from_contacts(self)
 
+    def submit_request(self, scenario, queue):
+        agent_functions.submit_request(self, scenario, queue)
+
 
 # =========================================================================================
 # Municipality: an example of a second agent type

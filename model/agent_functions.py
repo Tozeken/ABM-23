@@ -117,6 +117,42 @@ def learn_from_contacts(group):
         group.known_water_point = group.random.choice(reported_points)
 
 
+# NEW FUNCTION: submission of repair requests
+def submit_request(group, scenario, repair_queue):
+    # Calculate water needs and unmet water amount --> copied from "choose_water_point" function
+    group.water_need_litres = (
+        group.population
+        # Mesa: group.model gives access to the shared model.
+        * group.model.water_need_litres_per_person_per_day
+        * group.model.time_step_hours
+        / 24
+    )
+    group.home_water_litres = (
+        group.water_need_litres
+        * group.model.infrastructure.home_supply_fraction[group.home_junction]
+    )
+    group.unmet_water_litres = group.water_need_litres - group.home_water_litres
+
+    # Check if group water needs are unmet
+    if group.unmet_water_litres > 0.000001:
+        # Check which scenario is active and add group location to repair request list accordingly
+        if scenario == 1:
+            # Added to end of repair request queue
+            repair_queue.append(group.home_junction)
+        if scenario == 2:
+            # Check for vulnerability
+            if group.profile == "elderly":
+                # Added to start of repair request queue
+                repair_queue.insert(0, group.home_junction)
+            else:
+                # Added to end of repair request queue
+                repair_queue.append(group.home_junction)
+        # No action for scenario 3
+        
+        
+
+
+
 def observe_city(municipality):
     """Let the municipality record the percentage of groups without a known water point."""
     # The model calculates this percentage just before the municipality observes it.
